@@ -39,4 +39,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse("존재하지 않는 날짜 또는 시간입니다."));
     }
 
+    @ExceptionHandler(NotFoundTimeException.class)
+    public ResponseEntity<ErrorResponse> handleNotFoundTime(NotFoundTimeException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
 }
