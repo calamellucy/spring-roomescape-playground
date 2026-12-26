@@ -2,6 +2,7 @@ package roomescape.dao;
 
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -41,5 +42,12 @@ public class TimeDao {
         String sql = "DELETE FROM time WHERE id = :id";
         MapSqlParameterSource params = new MapSqlParameterSource("id", id);
         return jdbcTemplate.update(sql, params);
+    }
+
+    public Optional<Time> findById(Long id) {
+        String sql = "SELECT id, time FROM time WHERE id = :id";
+        MapSqlParameterSource params = new MapSqlParameterSource("id", id);
+        return jdbcTemplate.query(sql, params, rowMapper).stream()
+                .findFirst();
     }
 }

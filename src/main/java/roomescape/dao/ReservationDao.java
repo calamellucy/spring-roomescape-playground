@@ -12,17 +12,31 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Reservation;
+import roomescape.domain.Time;
 import roomescape.exception.DuplicateReservationException;
 
 @Repository
 public class ReservationDao {
+    private static final String SELECT_SQL = """
+        SELECT 
+            r.id AS reservation_id, 
+            r.name, 
+            r.date, 
+            t.id AS time_id, 
+            t.time AS time_value
+        FROM reservation AS r INNER JOIN time AS t ON r.time_id = t.id
+        """;
+
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
     private final RowMapper<Reservation> rowMapper = (resultSet, rowNum) -> new Reservation(
-            resultSet.getLong("id"),
+            resultSet.getLong("reservation_id"),
             resultSet.getString("name"),
             resultSet.getObject("date", LocalDate.class),
-            resultSet.getObject("time", LocalTime.class)
+            new Time(
+                    resultSet.getLong("time_id"),
+                    resultSet.getObject("time_value", LocalTime.class)
+            )
     );
 
     public ReservationDao(NamedParameterJdbcTemplate jdbcTemplate) {
@@ -30,11 +44,11 @@ public class ReservationDao {
     }
 
     public Long save(Reservation reservation) {
-        String sql = "INSERT INTO reservation (name, date, time) VALUES (:name, :date, :time)";
+        String sql = "INSERT INTO reservation (name, date, time_id) VALUES (:name, :date, :timeId)";
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("name", reservation.getName())
                 .addValue("date", reservation.getDate())
-                .addValue("time", reservation.getTime());
+                .addValue("timeId", reservation.getTime().getId());
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         try {
@@ -47,15 +61,14 @@ public class ReservationDao {
     }
 
     public Optional<Reservation> findById(Long id) {
-        String sql = "SELECT id, name, date, time FROM reservation WHERE id = :id";
+        String sql = SELECT_SQL + " WHERE r.id = :id";
         MapSqlParameterSource params = new MapSqlParameterSource("id", id);
         return jdbcTemplate.query(sql, params, rowMapper).stream()
                 .findFirst();
     }
 
     public List<Reservation> findAll() {
-        String sql = "SELECT id, name, date, time FROM reservation";
-        return jdbcTemplate.query(sql, rowMapper);
+        return jdbcTemplate.query(SELECT_SQL, rowMapper);
     }
 
     public int deleteById(Long id) {
