@@ -51,4 +51,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse("요청 형식이 올바르지 않습니다."));
     }
 
+    @ExceptionHandler(TimeInUseException.class)
+    public ResponseEntity<ErrorResponse> handleTimeInUse(TimeInUseException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
 }
