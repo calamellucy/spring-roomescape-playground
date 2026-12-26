@@ -57,4 +57,10 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(DuplicateTimeException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateTime(DuplicateTimeException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
 }

@@ -3,6 +3,8 @@ package roomescape;
 import static org.hamcrest.CoreMatchers.is;
 
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,5 +36,18 @@ public class TimeTest {
                 .then().log().all()
                 .statusCode(404)
                 .body("message", is("1번 시간을 찾을 수 없습니다."));
+    }
+
+    @Test
+    void 이미_등록된_시간을_추가하면_예외가_발생한다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(Map.of("time", "10:00"))
+                .when().post("/times")
+                .then().log().all()
+                .statusCode(409)
+                .body("message", is("이미 등록된 시간입니다."));
     }
 }

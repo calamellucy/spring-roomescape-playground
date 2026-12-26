@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -11,6 +12,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
+import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.TimeInUseException;
 
 @Repository
@@ -31,7 +33,11 @@ public class TimeDao {
         MapSqlParameterSource params = new MapSqlParameterSource("time", time.getTime());
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
+        try {
+            jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
+        } catch (DuplicateKeyException e) {
+            throw new DuplicateTimeException();
+        }
         return keyHolder.getKey().longValue();
     }
 
