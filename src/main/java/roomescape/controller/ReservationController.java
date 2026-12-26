@@ -10,55 +10,37 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import roomescape.dao.ReservationDao;
-import roomescape.dao.TimeDao;
-import roomescape.domain.Reservation;
-import roomescape.domain.Time;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
-import roomescape.exception.NotFoundReservationException;
-import roomescape.exception.NotFoundTimeException;
+import roomescape.service.ReservationService;
 
 @RestController
 public class ReservationController {
-    private final ReservationDao reservationDao;
-    private final TimeDao timeDao;
+    private final ReservationService reservationService;
 
-    public ReservationController(ReservationDao reservationDao, TimeDao timeDao) {
-        this.reservationDao = reservationDao;
-        this.timeDao = timeDao;
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
     }
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request) {
-        Time time = timeDao.findById(request.time())
-                .orElseThrow(() -> new NotFoundTimeException(request.time()));
-        Reservation reservation = request.toEntity(time);
-        Long id = reservationDao.save(reservation);
-        Reservation newReservation = reservation.withId(id);
-        return ResponseEntity.created(URI.create("/reservations/" + newReservation.getId())).body(ReservationResponse.from(newReservation));
+        ReservationResponse response = reservationService.create(request);
+        return ResponseEntity.created(URI.create("/reservations/" + response.id())).body(response);
     }
 
     @GetMapping("/reservations")
     public List<ReservationResponse> getReservations() {
-        return reservationDao.findAll().stream()
-                .map(ReservationResponse::from)
-                .toList();
+        return reservationService.findAll();
     }
 
     @GetMapping("/reservations/{id}")
     public ReservationResponse getReservation(@PathVariable("id") Long id) {
-        Reservation reservation = reservationDao.findById(id)
-                .orElseThrow(() -> new NotFoundReservationException(id));
-        return ReservationResponse.from(reservation);
+        return reservationService.findById(id);
     }
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable("id") Long id) {
-        if (reservationDao.deleteById(id) == 0) {
-            throw new NotFoundReservationException(id);
-        }
+        reservationService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
-
 }

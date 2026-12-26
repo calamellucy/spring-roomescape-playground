@@ -10,40 +10,32 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import roomescape.dao.TimeDao;
-import roomescape.domain.Time;
 import roomescape.dto.TimeRequest;
 import roomescape.dto.TimeResponse;
-import roomescape.exception.NotFoundTimeException;
+import roomescape.service.TimeService;
 
 @RestController
 public class TimeController {
-    private final TimeDao timeDao;
+    private final TimeService timeService;
 
-    public TimeController(TimeDao timeDao) {
-        this.timeDao = timeDao;
+    public TimeController(TimeService timeService) {
+        this.timeService = timeService;
     }
 
     @PostMapping("/times")
     public ResponseEntity<TimeResponse> createTime(@Valid @RequestBody TimeRequest request) {
-        Time time = request.toEntity();
-        Long id = timeDao.save(time);
-        Time newTime = time.withId(id);
-        return ResponseEntity.created(URI.create("/times/" + newTime.getId())).body(TimeResponse.from(newTime));
+        TimeResponse response = timeService.create(request);
+        return ResponseEntity.created(URI.create("/times/" + response.id())).body(response);
     }
 
     @GetMapping("/times")
     public List<TimeResponse> getTimes() {
-        return timeDao.findAll().stream()
-                .map(TimeResponse::from)
-                .toList();
+        return timeService.findAll();
     }
 
     @DeleteMapping("/times/{id}")
     public ResponseEntity<Void> deleteTime(@PathVariable("id") Long id) {
-        if (timeDao.deleteById(id) == 0) {
-            throw new NotFoundTimeException(id);
-        }
+        timeService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }
