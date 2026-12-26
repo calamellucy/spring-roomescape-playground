@@ -1,5 +1,38 @@
 # Spring 방탈출 예약 관리
 
+## 코드 구조
+```
+java
+└── roomescape
+    ├── RoomescapeApplication.java                # 애플리케이션 실행 진입점
+    ├── controller
+    │   ├── HomeController.java                   # 홈, 예약 관리, 시간 관리 화면 응답
+    │   ├── ReservationController.java            # 예약 조회/생성/삭제 API
+    │   └── TimeController.java                   # 시간 조회/생성/삭제 API
+    ├── service
+    │   ├── ReservationService.java               # 예약 비즈니스 로직
+    │   └── TimeService.java                      # 시간 비즈니스 로직
+    ├── dao
+    │   ├── ReservationDao.java                   # 예약 데이터 DB 접근
+    │   └── TimeDao.java                          # 시간 데이터 DB 접근
+    ├── domain
+    │   ├── Reservation.java                      # 예약 도메인 객체
+    │   └── Time.java                             # 시간 도메인 객체
+    ├── dto
+    │   ├── ErrorResponse.java                    # 에러 응답 DTO
+    │   ├── ReservationRequest.java               # 예약 생성 요청 DTO, 입력값 검증
+    │   ├── ReservationResponse.java              # 예약 응답 DTO
+    │   ├── TimeRequest.java                      # 시간 생성 요청 DTO, 입력값 검증
+    │   └── TimeResponse.java                     # 시간 응답 DTO
+    └── exception
+        ├── DuplicateReservationException.java    # 같은 날짜와 시간에 예약이 있을 때 예외
+        ├── DuplicateTimeException.java           # 이미 등록된 시간을 추가할 때 예외
+        ├── GlobalExceptionHandler.java           # 전역 예외 처리
+        ├── NotFoundReservationException.java     # 예약을 찾을 수 없을 때 예외
+        ├── NotFoundTimeException.java            # 시간을 찾을 수 없을 때 예외
+        └── TimeInUseException.java               # 예약이 있는 시간을 삭제할 때 예외
+```
+
 ## 1단계 - 홈 화면
 - `localhost:8080` 요청 시 어드민 메인 페이지 응답
 - 어드민 메인 페이지는 `templates/home.html` 파일 사용
